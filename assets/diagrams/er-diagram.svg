@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820">
+  <defs>
+    <style>
+      .entity { fill:#fff; stroke:#444; stroke-width:1.5; }
+      .ehead { fill:#4f46e5; }
+      .ehead2 { fill:#6366f1; }
+      .ehead3 { fill:#8b5cf6; }
+      .ehead4 { fill:#f59e0b; }
+      .ehead5 { fill:#22d3ee; }
+      .ehead6 { fill:#ef4444; }
+      .htext { fill:#fff; font:700 11px sans-serif; }
+      .htext2 { fill:#222; font:700 11px sans-serif; }
+      .atext { fill:#222; font:9.5px monospace; }
+      .atint { fill:#888; font:9px monospace; }
+      .pk { fill:#4f46e5; font-weight:700; }
+      .fk { fill:#dc2626; font-weight:700; }
+      .rline { stroke:#555; stroke-width:1.2; fill:none; }
+      .rtext { fill:#555; font:9px sans-serif; }
+    </style>
+    <marker id="crow" viewBox="0 0 12 10" refX="12" refY="5" markerWidth="7" markerHeight="6" orient="auto">
+      <path d="M0,0 L12,5 L0,10 L4,5 Z" fill="#555"/>
+    </marker>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#555"/>
+    </marker>
+    <filter id="sh"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-opacity="0.06"/></filter>
+  </defs>
+  <rect width="1200" height="820" fill="#fcfcfd" rx="4"/>
+
+  <text x="600" y="28" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="800" fill="#1e1b4b">数据库 E-R 图 — 10 张表</text>
+  <text x="600" y="46" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#888">MySQL 8.0 · InnoDB · utf8mb4 · CASCADE FK · 所有外键级联删除</text>
+
+  <!-- ====== ROW 1: users (top center) ====== -->
+  <g transform="translate(475, 65)">
+    <rect class="entity" x="0" y="0" width="250" height="115" rx="5" filter="url(#sh)"/>
+    <rect class="ehead" x="0" y="0" width="250" height="26" rx="5"/>
+    <rect class="ehead" x="0" y="16" width="250" height="10"/>
+    <text class="htext" x="125" y="17" text-anchor="middle">users · 用户表</text>
+    <text class="atext" x="12" y="42"><tspan class="pk">PK</tspan> id              INT AUTO_INCREMENT</text>
+    <text class="atext" x="12" y="56"><tspan>   </tspan> username        VARCHAR(50) UNIQUE</text>
+    <text class="atext" x="12" y="70"><tspan>   </tspan> email           VARCHAR(100)</text>
+    <text class="atext" x="12" y="84"><tspan>   </tspan> password_hash   VARCHAR(255)</text>
+    <text class="atext" x="12" y="98"><tspan>   </tspan> pen_name        VARCHAR(50)</text>
+    <text class="atint" x="12" y="112">   is_admin BOOL · created_at · JWT 7d</text>
+  </g>
+
+  <!-- ====== ROW 2: user_bookshelf (left) ====== -->
+  <g transform="translate(60, 235)">
+    <rect class="entity" x="0" y="0" width="300" height="100" rx="5" filter="url(#sh)"/>
+    <rect class="ehead" x="0" y="0" width="300" height="24" rx="5" fill="#7c3aed"/>
+    <rect class="ehead" x="0" y="14" width="300" height="10" fill="#7c3aed"/>
+    <text class="htext" x="150" y="16" text-anchor="middle">user_bookshelf · 书架表</text>
+    <text class="atext" x="12" y="40"><tspan class="pk">PK</tspan> id                   INT AUTO_INCREMENT</text>
+    <text class="atext" x="12" y="54"><tspan class="fk">FK</tspan> user_id              INT → users.id CASCADE</text>
+    <text class="atext" x="12" y="68"><tspan class="fk">FK</tspan> book_id              INT → books.id CASCADE</text>
+    <text class="atext" x="12" y="82"><tspan>   </tspan> last_read_chapter_id INT → chapters.id SET NULL</text>
+    <text class="atint" x="12" y="96">   UNIQUE(user_id,book_id) · last_read_position DECIMAL(5,4)</text>
+  </g>
+
+  <!-- ====== ROW 2: books (center) ====== -->
+  <g transform="translate(450, 220)">
+    <rect class="entity" x="0" y="0" width="300" height="130" rx="5" filter="url(#sh)"/>
+    <rect class="ehead2" x="0" y="0" width="300" height="26" rx="5"/>
+    <rect class="ehead2" x="0" y="16" width="300" height="10"/>
+    <text class="htext" x="150" y="17" text-anchor="middle">books · 书籍表</text>
+    <text class="atext" x="12" y="42"><tspan class="pk">PK</tspan> id                   INT AUTO_INCREMENT</text>
+    <text class="atext" x="12" y="56"><tspan class="fk">FK</tspan> user_id              INT → users.id CASCADE</text>
+    <text class="atext" x="12" y="70"><tspan>   </tspan> title                VARCHAR(200)</text>
+    <text class="atext" x="12" y="84"><tspan>   </tspan> pen_name · genre · sub_genre</text>
+    <text class="atext" x="12" y="98"><tspan>   </tspan> style(TEXT) · style_language(TEXT)</text>
+    <text class="atext" x="12" y="112"><tspan>   </tspan> one_liner · world_setting · is_public</text>
+    <text class="atint" x="12" y="126">   status ENUM(draft/writing/completed)</text>
+  </g>
+
+  <!-- ====== ROW 2: key_events + story_bible (right) ====== -->
+  <g transform="translate(820, 220)">
+    <rect class="entity" x="0" y="0" width="240" height="80" rx="5" filter="url(#sh)"/>
+    <rect class="ehead5" x="0" y="0" width="240" height="24" rx="5"/>
+    <rect class="ehead5" x="0" y="14" width="240" height="10"/>
+    <text class="htext2" x="120" y="16" text-anchor="middle">key_events · 关键事件表</text>
+    <text class="atext" x="12" y="40"><tspan class="pk">PK</tspan> id · <tspan class="fk">FK</tspan> book_id → books CASCADE</text>
+    <text class="atext" x="12" y="54"><tspan>   </tspan> chapter_range VARCHAR(50) 如 "1-5"</text>
+    <text class="atext" x="12" y="68"><tspan>   </tspan> title VARCHAR(200) · summary TEXT</text>
+    <text class="atint" x="12" y="82">   每5章AI自动生成 · 智能扩展不丢失</text>
+  </g>
+
+  <g transform="translate(820, 320)">
+    <rect class="entity" x="0" y="0" width="240" height="85" rx="5" filter="url(#sh)"/>
+    <rect class="ehead6" x="0" y="0" width="240" height="24" rx="5"/>
+    <rect class="ehead6" x="0" y="14" width="240" height="10"/>
+    <text class="htext" x="120" y="16" text-anchor="middle">story_bible · 故事圣经表</text>
+    <text class="atext" x="12" y="40"><tspan class="pk">PK</tspan> id · <tspan class="fk">FK</tspan> book_id → books CASCADE</text>
+    <text class="atext" x="12" y="54"><tspan>   </tspan> category ENUM: character_status /</text>
+    <text class="atext" x="12" y="66"><tspan>   </tspan>          world_change / timeline /</text>
+    <text class="atext" x="12" y="78"><tspan>   </tspan>          relationship_change</text>
+    <text class="atint" x="12" y="92">   chapter_number · content · is_active</text>
+  </g>
+
+  <!-- ====== ROW 3: characters (left) ====== -->
+  <g transform="translate(60, 430)">
+    <rect class="entity" x="0" y="0" width="320" height="125" rx="5" filter="url(#sh)"/>
+    <rect class="ehead3" x="0" y="0" width="320" height="24" rx="5"/>
+    <rect class="ehead3" x="0" y="14" width="320" height="10"/>
+    <text class="htext" x="160" y="16" text-anchor="middle">characters · 人物档案表</text>
+    <text class="atext" x="12" y="40"><tspan class="pk">PK</tspan> id · <tspan class="fk">FK</tspan> book_id   INT → books.id CASCADE</text>
+    <text class="atext" x="12" y="54"><tspan>   </tspan> name VARCHAR(100) · role_type VARCHAR(50)</text>
+    <text class="atext" x="12" y="68"><tspan>   </tspan> identity VARCHAR(500) — 支持"身份 · 别名:xx、yy"格式</text>
+    <text class="atext" x="12" y="82"><tspan>   </tspan> personality TEXT · appearance TEXT</text>
+    <text class="atext" x="12" y="96"><tspan>   </tspan> abilities VARCHAR(1000) · motivation TEXT · background TEXT</text>
+    <text class="atint" x="12" y="110">   status VARCHAR(20)  confirmed=已确认 / suggested=AI建议</text>
+    <text class="atint" x="12" y="124">   8维度变化检测 · 别名自动识别 · AI人物优化 · 日常安排推断</text>
+  </g>
+
+  <!-- ====== ROW 3: character_relations (left below chars) ====== -->
+  <g transform="translate(60, 600)">
+    <rect class="entity" x="0" y="0" width="320" height="85" rx="5" filter="url(#sh)"/>
+    <rect class="ehead3" x="0" y="0" width="320" height="24" rx="5" fill="#a78bfa"/>
+    <rect class="ehead3" x="0" y="14" width="320" height="10" fill="#a78bfa"/>
+    <text class="htext" x="160" y="16" text-anchor="middle">character_relations · 人物关系表</text>
+    <text class="atext" x="12" y="40"><tspan class="pk">PK</tspan> id · <tspan class="fk">FK</tspan> book_id → books CASCADE</text>
+    <text class="atext" x="12" y="54"><tspan class="fk">FK</tspan> char_a_id → characters.id CASCADE</text>
+    <text class="atext" x="12" y="68"><tspan class="fk">FK</tspan> char_b_id → characters.id CASCADE</text>
+    <text class="atext" x="12" y="82"><tspan>   </tspan> relation VARCHAR(200) 如"师徒""恋人""仇敌"</text>
+  </g>
+
+  <!-- ====== ROW 3: chapters (center) ====== -->
+  <g transform="translate(440, 430)">
+    <rect class="entity" x="0" y="0" width="310" height="125" rx="5" filter="url(#sh)"/>
+    <rect class="ehead2" x="0" y="0" width="310" height="24" rx="5"/>
+    <rect class="ehead2" x="0" y="14" width="310" height="10"/>
+    <text class="htext" x="155" y="16" text-anchor="middle">chapters · 章节表</text>
+    <text class="atext" x="12" y="40"><tspan class="pk">PK</tspan> id · <tspan class="fk">FK</tspan> book_id        INT → books.id CASCADE</text>
+    <text class="atext" x="12" y="54"><tspan>   </tspan> chapter_number INT  UNIQUE(book_id, num)</text>
+    <text class="atext" x="12" y="68"><tspan>   </tspan> title VARCHAR(200) · direction TEXT</text>
+    <text class="atext" x="12" y="82"><tspan>   </tspan> content LONGTEXT · word_count INT</text>
+    <text class="atext" x="12" y="96"><tspan>   </tspan> next_suggestion TEXT — AI生成的写作建议</text>
+    <text class="atint" x="12" y="110">   status ENUM(draft/published)  draft=AI生成未确认</text>
+    <text class="atint" x="12" y="124">   INDEX created_at (每日统计) · 级联删除摘要+伏笔</text>
+  </g>
+
+  <!-- ====== ROW 3: chapter_summaries (right of chapters) ====== -->
+  <g transform="translate(800, 445)">
+    <rect class="entity" x="0" y="0" width="300" height="95" rx="5" filter="url(#sh)"/>
+    <rect class="ehead2" x="0" y="0" width="300" height="24" rx="5" fill="#818cf8"/>
+    <rect class="ehead2" x="0" y="14" width="300" height="10" fill="#818cf8"/>
+    <text class="htext" x="150" y="16" text-anchor="middle">chapter_summaries · 章节摘要表</text>
+    <text class="atext" x="12" y="40"><tspan class="pk">PK</tspan> id · <tspan class="fk">FK</tspan> book_id → books CASCADE</text>
+    <text class="atext" x="12" y="54"><tspan>   </tspan> chapter_id INT UNIQUE → chapters.id CASCADE</text>
+    <text class="atext" x="12" y="68"><tspan>   </tspan> summary TEXT — 9段结构化摘要（800字）</text>
+    <text class="atext" x="12" y="82"><tspan>   </tspan> brief_summary VARCHAR(200) — 200字梗概</text>
+    <text class="atint" x="12" y="96">   event_list TEXT (8种标签防重复) · key_events JSON</text>
+  </g>
+
+  <!-- ====== ROW 3: foreshadowings (right below summaries) ====== -->
+  <g transform="translate(800, 575)">
+    <rect class="entity" x="0" y="0" width="330" height="95" rx="5" filter="url(#sh)"/>
+    <rect class="ehead4" x="0" y="0" width="330" height="24" rx="5"/>
+    <rect class="ehead4" x="0" y="14" width="330" height="10"/>
+    <text class="htext2" x="165" y="16" text-anchor="middle">foreshadowings · 伏笔追踪表</text>
+    <text class="atext" x="12" y="40"><tspan class="pk">PK</tspan> id · <tspan class="fk">FK</tspan> book_id            INT → books.id CASCADE</text>
+    <text class="atext" x="12" y="54"><tspan class="fk">FK</tspan> source_chapter_id    INT → chapters.id CASCADE</text>
+    <text class="atext" x="12" y="68"><tspan class="fk">FK</tspan> resolved_chapter_id  INT → chapters.id SET NULL</text>
+    <text class="atext" x="12" y="82"><tspan>   </tspan> content TEXT · status ENUM(unresolved / resolved)</text>
+    <text class="atint" x="12" y="96">   每章最多3条 · 自动去重 · 三层JSON容错 · 误判可手动撤销</text>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- RELATIONSHIP LINES — all clean orthogonal paths -->
+  <!-- ============================================================ -->
+
+  <!-- users ↓ books (vertical, straight) -->
+  <path d="M560,180 L560,216" class="rline" marker-end="url(#crow)"/>
+  <text x="570" y="202" class="rtext">1:N</text>
+
+  <!-- users ↙ user_bookshelf (orthogonal: down, left, down) -->
+  <path d="M500,180 L500,195 L210,195 L210,231" class="rline" marker-end="url(#crow)"/>
+  <text x="330" y="190" class="rtext">1:N</text>
+
+  <!-- books ← user_bookshelf (horizontal) -->
+  <path d="M360,280 L446,280" class="rline" marker-end="url(#crow)"/>
+  <text x="388" y="273" class="rtext">1:N</text>
+
+  <!-- books → key_events (horizontal right) -->
+  <path d="M750,280 L816,280" class="rline" marker-end="url(#crow)"/>
+  <text x="772" y="273" class="rtext">1:N</text>
+
+  <!-- books → story_bible (down-right orthogonal) -->
+  <path d="M750,310 L790,310 L790,350 L816,350" class="rline" marker-end="url(#crow)"/>
+  <text x="800" y="330" class="rtext">1:N</text>
+
+  <!-- books ↓ characters (orthogonal: down, left) -->
+  <path d="M500,350 L500,390 L220,390 L220,426" class="rline" marker-end="url(#crow)"/>
+  <text x="340" y="385" class="rtext">1:N</text>
+
+  <!-- books ↓ chapters (straight down) -->
+  <path d="M610,350 L610,426" class="rline" marker-end="url(#crow)"/>
+  <text x="620" y="392" class="rtext">1:N</text>
+
+  <!-- characters ↓ character_relations (straight down) -->
+  <path d="M220,555 L220,596" class="rline" marker-end="url(#crow)"/>
+  <text x="230" y="580" class="rtext">1:N</text>
+
+  <!-- chapters → chapter_summaries (right) -->
+  <path d="M750,485 L796,485" class="rline" marker-end="url(#arr)"/>
+  <text x="762" y="478" class="rtext">1:1</text>
+
+  <!-- chapters ↘ foreshadowings (orthogonal: down, right) -->
+  <path d="M650,555 L650,575 L796,575" class="rline" marker-end="url(#crow)"/>
+  <text x="700" y="568" class="rtext">1:N</text>
+
+  <!-- ============================================================ -->
+  <!-- LEGEND -->
+  <!-- ============================================================ -->
+  <g transform="translate(400, 755)">
+    <rect x="0" y="0" width="14" height="10" rx="2" fill="#4f46e5"/>
+    <text x="18" y="9" font-family="sans-serif" font-size="9" fill="#666">PK 主键</text>
+    <rect x="65" y="0" width="14" height="10" rx="2" fill="#dc2626"/>
+    <text x="83" y="9" font-family="sans-serif" font-size="9" fill="#666">FK 外键 (CASCADE)</text>
+    <line x1="175" y1="5" x2="205" y2="5" stroke="#555" stroke-width="1.2" marker-end="url(#crow)"/>
+    <text x="210" y="9" font-family="sans-serif" font-size="9" fill="#666">1:N（一对多）</text>
+    <line x1="290" y1="5" x2="320" y2="5" stroke="#555" stroke-width="1.2" marker-end="url(#arr)"/>
+    <text x="325" y="9" font-family="sans-serif" font-size="9" fill="#666">1:1（一对一）</text>
+    <text x="420" y="9" font-family="sans-serif" font-size="9" fill="#999">所有外键 ON DELETE CASCADE（级联删除）</text>
+  </g>
+</svg>

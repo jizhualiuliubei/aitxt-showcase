@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#faf9ff"/><stop offset="100%" stop-color="#f3f0ff"/></linearGradient>
+    <linearGradient id="par" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#818cf8"/></linearGradient>
+    <linearGradient id="seq" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0891b2"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient>
+    <filter id="s3"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-opacity="0.06"/></filter>
+  </defs>
+
+  <rect width="960" height="600" fill="url(#bg3)" rx="12"/>
+
+  <text x="480" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#1e1b4b">保存流水线</text>
+  <text x="480" y="53" text-anchor="middle" font-size="12" fill="#6b7280">每次保存章节时触发：7 并行 + 3 顺序 AI 任务</text>
+
+  <!-- Phase label -->
+  <rect x="30" y="72" width="440" height="26" rx="13" fill="url(#par)"/>
+  <text x="250" y="89" text-anchor="middle" font-size="12" font-weight="600" fill="white">⚡ 阶段一：并行执行（7 个任务同时发出）</text>
+  <rect x="490" y="72" width="440" height="26" rx="13" fill="url(#seq)"/>
+  <text x="710" y="89" text-anchor="middle" font-size="12" font-weight="600" fill="white">🔗 阶段二：顺序执行（依赖前阶段结果）</text>
+
+  <!-- Parallel tasks -->
+  <rect x="30" y="110" width="440" height="72" rx="8" fill="white" stroke="#e0e7ff" stroke-width="1.5" filter="url(#s3)"/>
+  <rect x="30" y="110" width="4" height="72" rx="2" fill="#6366f1"/>
+  <text x="48" y="130" font-size="12" font-weight="700" fill="#4338ca">Task 0 · 摘要生成 · maxTokens=4096</text>
+  <text x="48" y="148" font-size="10" fill="#6b7280">输出 9 段结构化摘要（场景/时间线/人物/剧情/状态/关系/新信息/伏笔/结尾）</text>
+  <text x="48" y="166" font-size="10" fill="#9ca3af">存储 → chapter_summaries.summary</text>
+
+  <rect x="30" y="192" width="440" height="56" rx="8" fill="white" stroke="#e0e7ff" stroke-width="1.5" filter="url(#s3)"/>
+  <rect x="30" y="192" width="4" height="56" rx="2" fill="#818cf8"/>
+  <text x="48" y="212" font-size="12" font-weight="700" fill="#4338ca">Task 1 · 伏笔提取 · maxTokens=2048</text>
+  <text x="48" y="230" font-size="10" fill="#6b7280">输出 JSON 数组（最多3条），自动去重，存储 → foreshadowings 表</text>
+
+  <rect x="30" y="258" width="440" height="56" rx="8" fill="white" stroke="#e0e7ff" stroke-width="1.5" filter="url(#s3)"/>
+  <rect x="30" y="258" width="4" height="56" rx="2" fill="#a78bfa"/>
+  <text x="48" y="278" font-size="12" font-weight="700" fill="#4338ca">Task 2 · 人物识别 · maxTokens=2048</text>
+  <text x="48" y="296" font-size="10" fill="#6b7280">输出 JSON（5字段），别名联动去重，存储 → characters（status=suggested）</text>
+
+  <rect x="30" y="324" width="440" height="42" rx="8" fill="white" stroke="#e0e7ff" stroke-width="1.5" filter="url(#s3)"/>
+  <rect x="30" y="324" width="4" height="42" rx="2" fill="#c4b5fd"/>
+  <text x="48" y="344" font-size="12" font-weight="700" fill="#4338ca">Task 3 · 压缩摘要 · maxTokens=400</text>
+  <text x="48" y="360" font-size="10" fill="#6b7280">输出 ≤200 字梗概，用于中期记忆</text>
+
+  <rect x="30" y="376" width="440" height="56" rx="8" fill="white" stroke="#e0e7ff" stroke-width="1.5" filter="url(#s3)"/>
+  <rect x="30" y="376" width="4" height="56" rx="2" fill="#7c3aed"/>
+  <text x="48" y="396" font-size="12" font-weight="700" fill="#6d28d9">Task 4 · 故事圣经 · maxTokens=3000</text>
+  <text x="48" y="414" font-size="10" fill="#6b7280">输出 JSON（4类别×≥1条），三层容错解析，失败自动重试</text>
+
+  <rect x="30" y="442" width="440" height="56" rx="8" fill="white" stroke="#e0e7ff" stroke-width="1.5" filter="url(#s3)"/>
+  <rect x="30" y="442" width="4" height="56" rx="2" fill="#8b5cf6"/>
+  <text x="48" y="462" font-size="12" font-weight="700" fill="#6d28d9">Task 5 · 事件清单 · maxTokens=4000</text>
+  <text x="48" y="480" font-size="10" fill="#6b7280">输出 8 种标签的详细事件文本，用于防重复</text>
+
+  <rect x="30" y="508" width="440" height="56" rx="8" fill="white" stroke="#e0e7ff" stroke-width="1.5" filter="url(#s3)"/>
+  <rect x="30" y="508" width="4" height="56" rx="2" fill="#6d28d9"/>
+  <text x="48" y="528" font-size="12" font-weight="700" fill="#6d28d9">Task 6 · 人物变化检测 · maxTokens=3000</text>
+  <text x="48" y="546" font-size="10" fill="#6b7280">输出 JSON（8维度变化），写入 story_bible，前端确认后更新 characters</text>
+
+  <!-- Right side: Sequential tasks -->
+  <rect x="490" y="110" width="440" height="100" rx="8" fill="white" stroke="#cffafe" stroke-width="1.5" filter="url(#s3)"/>
+  <rect x="490" y="110" width="4" height="100" rx="2" fill="#0891b2"/>
+  <text x="508" y="132" font-size="12" font-weight="700" fill="#0e7490">Step 7 · 伏笔填坑检测</text>
+  <text x="508" y="152" font-size="10" fill="#6b7280">检查本章是否解决了旧伏笔</text>
+  <text x="508" y="170" font-size="10" fill="#6b7280">三层 JSON 解析容错（直接解析→正则提取→数字提取）</text>
+  <text x="508" y="188" font-size="10" fill="#6b7280">自动标记 resolved 状态 + 更新 foreshadowings 表</text>
+  <text x="508" y="204" font-size="9" fill="#9ca3af">调用 liteCompletion · responseFormat: json_object</text>
+
+  <rect x="490" y="225" width="440" height="90" rx="8" fill="white" stroke="#cffafe" stroke-width="1.5" filter="url(#s3)"/>
+  <rect x="490" y="225" width="4" height="90" rx="2" fill="#06b6d4"/>
+  <text x="508" y="247" font-size="12" font-weight="700" fill="#0e7490">Step 8 · 关键事件生成（每5章触发）</text>
+  <text x="508" y="267" font-size="10" fill="#6b7280">按 5 章为一组（1-5 / 6-10 / 11-15...）</text>
+  <text x="508" y="285" font-size="10" fill="#6b7280">AI 提炼该阶段 5 条关键剧情事件</text>
+  <text x="508" y="303" font-size="10" fill="#6b7280">已存在则智能扩展范围更新，不存在的则新建</text>
+
+  <rect x="490" y="330" width="440" height="90" rx="8" fill="white" stroke="#cffafe" stroke-width="1.5" filter="url(#s3)"/>
+  <rect x="490" y="330" width="4" height="90" rx="2" fill="#22d3ee"/>
+  <text x="508" y="352" font-size="12" font-weight="700" fill="#0e7490">Step 9 · 下一章建议</text>
+  <text x="508" y="372" font-size="10" fill="#6b7280">取本章最后 500 字 → AI 生成 3-5 行写作建议</text>
+  <text x="508" y="390" font-size="10" fill="#6b7280">包含当前时间线/场景 + 建议开场方向 + 需延续线索</text>
+  <text x="508" y="408" font-size="10" fill="#6b7280">存储 → chapters.next_suggestion，写作页自动展示</text>
+
+  <!-- Bottom summary -->
+  <rect x="30" y="575" width="900" height="16" rx="8" fill="#eef2ff"/>
+  <text x="480" y="586" text-anchor="middle" font-size="10" fill="#6366f1">并行阶段使用 Promise.allSettled 防单点故障 · 每个任务的失败不影响其他任务 · 顺序阶段仅在并行全部完成后执行</text>
+</svg>

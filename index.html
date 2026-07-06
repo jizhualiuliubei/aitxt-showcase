@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>笔尖灵韵 — AI 辅助网文写作工作台 | 项目展示</title>
+<style>
+  :root {
+    --bg: #faf9ff;
+    --surface: #fff;
+    --primary: #4f46e5;
+    --primary-light: #eef2ff;
+    --text: #1e1b4b;
+    --muted: #6b7280;
+    --muted-light: #9ca3af;
+    --border: #e0e7ff;
+    --border-strong: #c7d2fe;
+    --accent: #f59e0b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ——— Navigation ——— */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(16px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 6px; justify-content: center;
+    padding: 10px 20px; flex-wrap: wrap;
+  }
+  nav a {
+    text-decoration: none; font-size: 12px; font-weight: 600;
+    color: var(--muted); padding: 6px 12px; border-radius: 8px;
+    transition: all .2s; white-space: nowrap;
+  }
+  nav a:hover { color: var(--primary); background: var(--primary-light); }
+
+  /* ——— Layout ——— */
+  .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  section { padding: 64px 0; }
+  section.alt { background: var(--surface); }
+
+  .section-header { text-align: center; margin-bottom: 48px; }
+  .section-header .label {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--primary);
+    background: var(--primary-light); padding: 5px 14px; border-radius: 20px; margin-bottom: 12px;
+  }
+  .section-header h2 {
+    font-size: 30px; font-weight: 800; color: var(--text); margin-bottom: 8px;
+    letter-spacing: -.01em;
+  }
+  .section-header p { font-size: 15px; color: var(--muted); max-width: 560px; margin: 0 auto; }
+
+  /* ——— Hero ——— */
+  .hero { text-align: center; padding: 48px 0 20px; }
+  .hero img { max-width: 680px; width: 100%; display: block; margin: 0 auto 24px; }
+  .hero h1 { font-size: 36px; font-weight: 800; letter-spacing: -.02em; color: var(--text); margin-bottom: 8px; }
+  .hero .subtitle { font-size: 17px; color: var(--muted); margin-bottom: 20px; }
+  .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .badges span {
+    font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 14px;
+    background: var(--primary-light); color: var(--primary);
+  }
+  .badges span.accent { background: #fef3c7; color: #92400e; }
+
+  /* ——— Feature Blocks ——— */
+  .feature-row { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .feature-row.single { grid-template-columns: 1fr; max-width: 800px; margin: 0 auto; }
+  .feature-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  .feature-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    overflow: hidden; transition: box-shadow .3s, transform .3s;
+  }
+  .feature-card:hover { box-shadow: 0 4px 24px rgba(79,70,229,.08); transform: translateY(-2px); }
+
+  .feature-card .card-img {
+    display: block; width: 100%; border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: opacity .2s;
+  }
+  .feature-card .card-img:hover { opacity: .92; }
+
+  .feature-card .card-body { padding: 20px 22px; }
+  .feature-card .card-body h3 { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .feature-card .card-body p { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
+  .feature-card .card-body ul { list-style: none; }
+  .feature-card .card-body ul li {
+    font-size: 12px; color: var(--muted); padding: 3px 0; padding-left: 18px;
+    position: relative;
+  }
+  .feature-card .card-body ul li::before {
+    content: ''; position: absolute; left: 0; top: 9px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--primary); opacity: .5;
+  }
+
+  .feature-card.full-width { grid-column: 1 / -1; }
+
+  /* Large image block */
+  .img-block { margin: 20px 0; }
+  .img-block img { width: 100%; border-radius: 14px; border: 1px solid var(--border); cursor: pointer; transition: opacity .2s; }
+  .img-block img:hover { opacity: .95; }
+  .img-block .caption { text-align: center; font-size: 12px; color: var(--muted-light); margin-top: 8px; }
+
+  /* ——— Highlight Box ——— */
+  .highlight-box {
+    background: linear-gradient(135deg, var(--primary-light), #f5f3ff);
+    border: 1px solid var(--border-strong); border-radius: 14px; padding: 28px 32px;
+    margin: 48px 0;
+  }
+  .highlight-box h3 { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+  .highlight-box p { font-size: 14px; color: var(--muted); }
+
+  /* ——— Lightbox ——— */
+  .lb-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; background: rgba(0,0,0,.78); justify-content: center; align-items: center; }
+  .lb-overlay.active { display: flex; }
+  .lb-overlay img { max-width: 92vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 8px 48px rgba(0,0,0,.4); }
+  .lb-overlay .lb-close { position: absolute; top: 20px; right: 28px; font-size: 32px; color: #fff; cursor: pointer; opacity: .7; transition: opacity .2s; }
+  .lb-overlay .lb-close:hover { opacity: 1; }
+
+  /* ——— Footer ——— */
+  footer { background: var(--surface); border-top: 1px solid var(--border); text-align: center; padding: 32px 24px; color: var(--muted-light); font-size: 13px; }
+  footer a { color: var(--primary); text-decoration: none; }
+
+  @media (max-width: 768px) {
+    .feature-row, .feature-row.triple { grid-template-columns: 1fr; }
+    section { padding: 40px 0; }
+    .section-header h2 { font-size: 24px; }
+    .hero h1 { font-size: 28px; }
+    .feature-card.full-width { grid-column: auto; }
+    .highlight-box { padding: 20px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Lightbox -->
+<div class="lb-overlay" id="lightbox" onclick="this.classList.remove('active')">
+  <span class="lb-close">&times;</span>
+  <img src="" id="lb-img" alt="放大查看" onclick="event.stopPropagation()" />
+</div>
+<script>
+  document.querySelectorAll('[data-lightbox]').forEach(el => {
+    el.addEventListener('click', function() {
+      document.getElementById('lb-img').src = this.dataset.lightbox || this.src;
+      document.getElementById('lightbox').classList.add('active');
+    });
+  });
+</script>
+
+<!-- ====== NAV ====== -->
+<nav>
+  <a href="#hero">🏠 首页</a>
+  <a href="#books">📚 书籍管理</a>
+  <a href="#dashboard">📊 仪表盘</a>
+  <a href="#write">✍️ AI写作</a>
+  <a href="#chapter">📖 章节</a>
+  <a href="#characters">👥 人物</a>
+  <a href="#admin">⚙️ 后台</a>
+  <a href="#square">🌐 广场</a>
+</nav>
+
+<!-- ====== HERO ====== -->
+<section id="hero" class="hero" style="padding-bottom: 48px;">
+  <div class="container">
+    <img src="assets/images/hero.svg" alt="笔尖灵韵" data-lightbox="assets/images/hero.svg" />
+    <h1>笔尖灵韵 — AI 辅助网文写作工作台</h1>
+    <p class="subtitle">解决卡文、角色写崩、伏笔遗忘 —— 让 AI 成为创作者的伙伴，而非替代者</p>
+    <div class="badges">
+      <span>25+ 页面</span><span>60+ API</span><span>10 张数据表</span>
+      <span class="accent">16 个 AI 模型</span><span>~19K 行代码</span><span>8 周开发</span>
+    </div>
+  </div>
+</section>
+
+<!-- ====== BOOKS ====== -->
+<section id="books" class="alt">
+  <div class="container">
+    <div class="section-header">
+      <div class="label">书籍管理</div>
+      <h2>从零开始，创建你的小说世界</h2>
+      <p>支持 39 种网文类型、14 种故事基调、10 种语言质感 —— 为你的故事选择最合适的风格</p>
+    </div>
+    <div class="feature-row">
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/books-list.png" alt="我的书籍列表" data-lightbox="assets/images/books-list.png" />
+        <div class="card-body">
+          <h3>我的书籍列表</h3>
+          <p>集中管理所有作品，搜索、筛选、排序一目了然。每本书显示书名、笔名、类型标签和写作进度。</p>
+          <ul>
+            <li>按书名模糊搜索</li>
+            <li>类型/状态多条件筛选</li>
+            <li>最近修改 / 最早修改排序</li>
+            <li>一键跳转继续创作</li>
+          </ul>
+        </div>
+      </div>
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/book-create-01.png" alt="创建新书 - 基础信息" data-lightbox="assets/images/book-create-01.png" />
+        <div class="card-body">
+          <h3>创建新书</h3>
+          <p>填写书名和笔名，从 39 种类型中挑选你的赛道，设定小说主线与世界观，再为目标字数设一个 Flag。</p>
+          <ul>
+            <li>39 种网文类型，按男频/女频/通用分组</li>
+            <li>支持选择衍生子类型（如玄幻 → 系统流）</li>
+            <li>自定义故事基调和语言质感</li>
+            <li>目标字数预设快捷选择</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="img-block" style="margin-top: 24px;">
+      <img src="assets/images/book-create-02.png" alt="创建新书 - 风格设定" data-lightbox="assets/images/book-create-02.png" />
+      <p class="caption">▲ 14 种故事基调 + 10 种语言质感自由组合，AI 写作时将自动融合这些风格</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====== DASHBOARD ====== -->
+<section id="dashboard">
+  <div class="container">
+    <div class="section-header">
+      <div class="label">写作仪表盘</div>
+      <h2>一本书的全局视角，一切尽在掌握</h2>
+      <p>在同一个页面中浏览总纲、人物档案、章节列表、伏笔追踪和关键事件 —— 写作进度一目了然</p>
+    </div>
+    <div class="feature-row">
+      <div class="feature-card full-width">
+        <img class="card-img" src="assets/images/dashboard-top.png" alt="仪表盘上半部分" data-lightbox="assets/images/dashboard-top.png" />
+        <div class="card-body">
+          <h3>总览信息</h3>
+          <p>顶部展示书名、笔名、类型与基调标签、写作状态和进度统计。总纲与世界观设定可折叠，不占用过多空间。人物档案卡片集中展示，点击可直接跳转编辑。</p>
+          <ul>
+            <li>书籍基本信息与进度统计</li>
+            <li>总纲/世界观可折叠展示</li>
+            <li>人物档案快速预览，一键跳转编辑</li>
+            <li>「继续创作」和「完结本书」两种工作流切换</li>
+          </ul>
+        </div>
+      </div>
+      <div class="feature-card full-width">
+        <img class="card-img" src="assets/images/dashboard-bottom.png" alt="仪表盘下半部分" data-lightbox="assets/images/dashboard-bottom.png" />
+        <div class="card-body">
+          <h3>章节与伏笔管理</h3>
+          <p>章节列表支持分页浏览、排序切换、章号跳转和上下调整顺序。伏笔追踪表按“全部/未填/已填”分类筛选，支持搜索和手动标记已填。</p>
+          <ul>
+            <li>章节分页浏览，可跳转到任意章节</li>
+            <li>↑↓ 按钮自由调整章节顺序</li>
+            <li>伏笔全生命周期追踪（提取 → 推进 → 填坑）</li>
+            <li>未填伏笔数量实时预警</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== AI WRITING ====== -->
+<section id="write" class="alt">
+  <div class="container">
+    <div class="section-header">
+      <div class="label">AI 章节生成</div>
+      <h2>输入方向，AI 帮你完成这一章</h2>
+      <p>三段式写作流程：准备素材 → AI 生成 → 确认保存，每一步都清晰可控</p>
+    </div>
+
+    <!-- Step 1: Before -->
+    <div class="feature-row" style="margin-bottom: 36px;">
+      <div class="feature-card full-width">
+        <img class="card-img" src="assets/images/write-before.png" alt="写作准备界面" data-lightbox="assets/images/write-before.png" />
+        <div class="card-body">
+          <h3>步骤一：准备素材</h3>
+          <p>左侧显示本书涉及的人物和未填伏笔，你可以搜索翻页查找，点击即可将伏笔提醒插入方向框。中间输入本章创作方向（支持详细框架），设定目标字数。</p>
+          <ul>
+            <li>自动匹配本章涉及人物，展示角色档案</li>
+            <li>伏笔列表支持搜索、翻页，点击一键插入方向框</li>
+            <li>字数自由设定（500-10000 字）</li>
+            <li>支持详细结构化框架作为创作指引</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Generated -->
+    <div class="feature-row" style="margin-bottom: 36px;">
+      <div class="feature-card full-width">
+        <img class="card-img" src="assets/images/write-generated.png" alt="AI 生成结果" data-lightbox="assets/images/write-generated.png" />
+        <div class="card-body">
+          <h3>步骤二：AI 生成</h3>
+          <p>点击「AI 生成」后，右侧区域实时流式输出章节内容。生成完成后自动显示标题、正文（规范格式，每段首行缩进）和字数统计。可随时取消正在进行的生成。</p>
+          <ul>
+            <li>流式实时输出，所见即所得</li>
+            <li>自动生成有网文感的章节标题 + 副标题</li>
+            <li>每段首行自动两个全角空格缩进</li>
+            <li>支持编辑/复制/重新生成/AI 渐进优化</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Saved -->
+    <div class="feature-row">
+      <div class="feature-card full-width">
+        <img class="card-img" src="assets/images/write-saved.png" alt="保存后反馈" data-lightbox="assets/images/write-saved.png" />
+        <div class="card-body">
+          <h3>步骤三：保存 &amp; 自动处理</h3>
+          <p>点击保存后，系统自动执行 10 个 AI 任务：生成摘要、提取伏笔、识别新人物、检测人物变化等。结果以清晰的信息栏展示，人物变化需要你逐条确认后才写入档案。</p>
+          <ul>
+            <li>一键保存，自动触发 7 个并行 AI 任务</li>
+            <li>保存结果详细展示：摘要预览、伏笔数量、新人物建议</li>
+            <li>人物变化检测结果以勾选框呈现，逐条确认</li>
+            <li>保存后按钮灰态，防止重复操作</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== CHAPTER READ & DE-AI ====== -->
+<section id="chapter">
+  <div class="container">
+    <div class="section-header">
+      <div class="label">章节阅读 &amp; 去AI味</div>
+      <h2>舒适的阅读体验，精细的内容打磨</h2>
+      <p>三种主题自由切换，字大小随心调节；去AI味工具帮你把 AI 写的文字改得更像真人手笔</p>
+    </div>
+    <div class="feature-row">
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/chapter-read.png" alt="章节阅读" data-lightbox="assets/images/chapter-read.png" />
+        <div class="card-body">
+          <h3>沉浸式阅读</h3>
+          <p>浅色/护眼/夜间三种阅读主题自由切换，字号从 14px 到 26px 连续调节，偏好自动保存。</p>
+          <ul>
+            <li>三种阅读主题（浅色/护眼羊皮纸/夜间）</li>
+            <li>字号 14px-26px 连续调节</li>
+            <li>顶部细线阅读进度条</li>
+            <li>上/下双导航，一键切换章节</li>
+          </ul>
+        </div>
+      </div>
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/de-ai-diff.png" alt="去AI味差异对比" data-lightbox="assets/images/de-ai-diff.png" />
+        <div class="card-body">
+          <h3>去AI味差异对比</h3>
+          <p>这是本项目的核心技术亮点之一。AI 对章节进行去AI味优化后，通过 LCS 行级 diff 算法将原文和修改版逐行对比，黄色标记被修改的行，你可以逐块决定接受还是拒绝每一处改动。</p>
+          <ul>
+            <li>左右双框：原文 vs 去AI味版本</li>
+            <li>黄色高亮 = 被修改的行</li>
+            <li>绿色/红色 = 已接受/已拒绝的修改</li>
+            <li>逐块独立决定，也可一键全部接受/拒绝</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== CHARACTERS ====== -->
+<section id="characters" class="alt">
+  <div class="container">
+    <div class="section-header">
+      <div class="label">人物系统</div>
+      <h2>让每个角色都有血有肉</h2>
+      <p>完整的角色档案、可视化关系图谱、AI 自动识别新人物和关系 —— 长篇写作不再角色混乱</p>
+    </div>
+    <div class="feature-row triple">
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/character-cards.png" alt="人物卡片列表" data-lightbox="assets/images/character-cards.png" />
+        <div class="card-body">
+          <h3>人物卡片列表</h3>
+          <p>双列卡片网格，彩色首字母头像，角色定位标签。分页浏览，每个卡片展示性格预览和完成度。</p>
+          <ul>
+            <li>彩色首字母头像 + 定位标签</li>
+            <li>性格预览 + 完成度指示</li>
+            <li>分页浏览，支持创建/编辑/删除</li>
+            <li>AI 建议人物「待确认」标识</li>
+          </ul>
+        </div>
+      </div>
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/character-graph.png" alt="人物关系图谱" data-lightbox="assets/images/character-graph.png" />
+        <div class="card-body">
+          <h3>关系图谱</h3>
+          <p>framer-motion 驱动的力导向布局图谱。节点可拖拽，画布可缩放，点击查看关系详情，支持 BFS 最短路径搜索。</p>
+          <ul>
+            <li>力导向自动布局</li>
+            <li>节点拖拽 + 画布缩放 (20%-300%)</li>
+            <li>点击高亮关联 + BFS 路径搜索</li>
+            <li>莫兰迪暖色 10 色调色板</li>
+          </ul>
+        </div>
+      </div>
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/character-edit.png" alt="人物编辑 + AI优化" data-lightbox="assets/images/character-edit.png" />
+        <div class="card-body">
+          <h3>人物编辑 &amp; AI 优化</h3>
+          <p>完整的人物档案表单 —— 身份支持别名格式（如“别名:老黑、黑子”）。AI 可根据故事记录自动优化人物设定，逐字段确认。</p>
+          <ul>
+            <li>身份/性格/外貌/能力/动机/背景全维度</li>
+            <li>别名智能识别（8 种标注格式）</li>
+            <li>人物关系管理 + AI 自动建立</li>
+            <li>AI 人物优化，逐字段可编辑确认</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== ADMIN ====== -->
+<section id="admin">
+  <div class="container">
+    <div class="section-header">
+      <div class="label">管理后台</div>
+      <h2>数据驱动的平台管理</h2>
+      <p>独立的深色主题后台，仪表盘数据可视化、用户/书籍/章节/伏笔全量管理</p>
+    </div>
+    <div class="feature-row">
+      <div class="feature-card full-width">
+        <img class="card-img" src="assets/images/admin-dashboard.png" alt="管理后台仪表盘" data-lightbox="assets/images/admin-dashboard.png" />
+        <div class="card-body">
+          <h3>数据可视化仪表盘</h3>
+          <p>4 个纯 SVG 交互图表 —— 环形饼图（可悬停放大、图例联动）、折线图（悬浮十字线、渐变填充）、横向柱状图和竖向柱状图 —— 零外部图表库依赖。</p>
+          <ul>
+            <li>渐变统计卡片（总用户/总书籍/广场在架）+ 今日新增</li>
+            <li>累计/新增数据自由切换，自定义日期筛选</li>
+            <li>时间序列折线图 + 分类分布饼图</li>
+            <li>今日数据竖形柱状图概览</li>
+          </ul>
+        </div>
+      </div>
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/admin-users.png" alt="用户管理" data-lightbox="assets/images/admin-users.png" />
+        <div class="card-body">
+          <h3>用户管理</h3>
+          <p>搜索用户名/笔名，按注册时间/用户类型/书籍数量/今日更新多维度排序，分页浏览。弹窗查看用户详情与书籍列表。</p>
+          <ul>
+            <li>模糊搜索 + 4 种排序方式</li>
+            <li>子查询统计书籍数和今日更新</li>
+            <li>弹窗查看详情 + 编辑角色权限</li>
+          </ul>
+        </div>
+      </div>
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/admin-books.png" alt="书籍管理" data-lightbox="assets/images/admin-books.png" />
+        <div class="card-body">
+          <h3>书籍管理</h3>
+          <p>全局书籍一览，状态下拉/广场发布/类型多选组合筛选。每日更新动态卡片展示当天所有更新汇总，支持日期选择和类型过滤。</p>
+          <ul>
+            <li>多条件组合筛选 + 排序</li>
+            <li>详情弹窗含章节列表和正文预览</li>
+            <li>每日更新统计 + 进度条展示</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SQUARE & BOOKSHELF ====== -->
+<section id="square" class="alt">
+  <div class="container">
+    <div class="section-header">
+      <div class="label">阅读广场 &amp; 书架</div>
+      <h2>把你的故事分享给世界</h2>
+      <p>作品发布到广场供其他用户浏览和收藏，书架管理自己的阅读库</p>
+    </div>
+    <div class="feature-row triple">
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/square.png" alt="阅读广场" data-lightbox="assets/images/square.png" />
+        <div class="card-body">
+          <h3>阅读广场</h3>
+          <p>浏览其他作者发布的作品。五维筛选（搜索、类型、状态、年份、分类），分页无限滚动。</p>
+          <ul>
+            <li>书名/作者模糊搜索</li>
+            <li>类型多选 + 更多展开</li>
+            <li>分类联动过滤类型列表</li>
+            <li>一键加入书架</li>
+          </ul>
+        </div>
+      </div>
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/user-square.png" alt="广场书籍详情" data-lightbox="assets/images/user-square.png" />
+        <div class="card-body">
+          <h3>书籍详情</h3>
+          <p>广场中点击任意书籍进入详情页：书名、作者、类型标签、简介、目录列表。点击即可开始阅读，或加入书架稍后再看。</p>
+          <ul>
+            <li>完整书籍信息展示</li>
+            <li>章节目录浏览</li>
+            <li>开始阅读 / 加入书架</li>
+          </ul>
+        </div>
+      </div>
+      <div class="feature-card">
+        <img class="card-img" src="assets/images/user-bookshelf.png" alt="我的书架" data-lightbox="assets/images/user-bookshelf.png" />
+        <div class="card-body">
+          <h3>我的书架</h3>
+          <p>管理收藏的书籍，三格统计卡片概览收藏情况。「继续阅读」直接跳转到上次阅读位置，进度静默自动上报。</p>
+          <ul>
+            <li>Hero 区 + 三格统计卡</li>
+            <li>响应式书架卡片网格</li>
+            <li>继续阅读跳转上次位置</li>
+            <li>阅读进度自动追踪</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== DOCS & LINKS ====== -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <div class="label">更多资源</div>
+      <h2>深入了解项目</h2>
+    </div>
+    <div class="feature-row triple" style="margin-bottom: 32px;">
+      <div class="feature-card">
+        <div class="card-body">
+          <h3>📊 项目演示 PPT</h3>
+          <p>14 页原生可编辑 PowerPoint，涵盖项目概述、核心功能、技术架构和开发历程。</p>
+          <a href="assets/slides/aitxt-presentation.pptx" style="display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--primary);">📥 下载 PPT</a>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="card-body">
+          <h3>📐 系统架构图</h3>
+          <p>5 张 SVG 架构图：系统架构、五层记忆、保存流水线、数据库 ER 图、AI 调用体系。</p>
+          <a href="assets/diagrams/architecture.svg" style="display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--primary);">🔍 查看架构图</a>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="card-body">
+          <h3>🖥️ 技术演示</h3>
+          <p>交互式技术架构演示页，包含数据库设计、AI 系统、API 体系等深度内容。</p>
+          <a href="assets/slides/aitxt-presentation.html" style="display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--primary);">🌐 在线查看</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight-box" style="text-align: center;">
+      <h3>⚠️ 关于开源</h3>
+      <p style="max-width: 640px; margin: 0 auto;">本项目为个人作品展示，源码暂不公开。欢迎通过 GitHub Issues 交流技术问题或写作工具开发。如需商业合作，请联系作者。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Built with TypeScript · React · Express · MySQL · DeepSeek · ❤️<br/>
+  个人全栈项目 · 8 周独立开发 · Claude Code AI 辅助</p>
+</footer>
+
+</body>
+</html>

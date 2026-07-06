@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 580" font-family="system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#faf9ff"/><stop offset="100%" stop-color="#f3f0ff"/></linearGradient>
+    <filter id="s5"><feDropShadow dx="0" dy="1" stdDeviation="3" flood-opacity="0.08"/></filter>
+    <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#6366f1"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="580" fill="url(#bg5)" rx="12"/>
+
+  <text x="460" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#1e1b4b">AI 调用体系图</text>
+  <text x="460" y="56" text-anchor="middle" font-size="12" fill="#6b7280">16 个提示词函数 · 3 种调用模式 · 多提供商热切换</text>
+
+  <!-- ENTRY: AI Provider Selector -->
+  <rect x="310" y="72" width="300" height="42" rx="10" fill="#4f46e5" filter="url(#s5)"/>
+  <text x="460" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="white">AI_PROVIDER 环境变量路由</text>
+  <text x="460" y="107" text-anchor="middle" font-size="10" fill="#c7d2fe">deepseek (DeepSeek V4 Flash) · mimo (MiMo V2.5)</text>
+
+  <!-- Arrows from entry -->
+  <line x1="380" y1="114" x2="250" y2="150" stroke="#6366f1" stroke-width="1.5" marker-end="url(#a5)"/>
+  <line x1="540" y1="114" x2="670" y2="150" stroke="#6366f1" stroke-width="1.5" marker-end="url(#a5)"/>
+
+  <!-- ===== LEFT: chatCompletion ===== -->
+  <rect x="30" y="156" width="350" height="260" rx="10" fill="white" stroke="#818cf8" stroke-width="2" filter="url(#s5)"/>
+  <rect x="30" y="156" width="350" height="28" rx="10" fill="#6366f1"/>
+  <rect x="30" y="174" width="350" height="10" fill="#6366f1"/>
+  <text x="205" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="white">chatCompletion · 标准非流式模式</text>
+
+  <rect x="50" y="202" width="310" height="34" rx="6" fill="#eef2ff"/>
+  <text x="70" y="217" font-size="10" font-weight="600" fill="#4338ca">温度 0.6-0.85 · 推理模式开启 (high) · 4min 超时</text>
+  <text x="70" y="230" font-size="9" fill="#6b7280">遇 "terminated" 自动重试 · finish_reason 截断检测</text>
+
+  <rect x="50" y="248" width="310" height="38" rx="6" fill="#f5f3ff" stroke="#ddd6fe"/>
+  <text x="70" y="264" font-size="11" font-weight="700" fill="#6d28d9">buildChapterPrompts</text>
+  <text x="70" y="280" font-size="9" fill="#7c3aed">章节生成 · buildSystemPrompt + buildUserPrompt</text>
+
+  <rect x="50" y="296" width="310" height="38" rx="6" fill="#f5f3ff" stroke="#ddd6fe"/>
+  <text x="70" y="312" font-size="11" font-weight="700" fill="#6d28d9">regenerate 端点</text>
+  <text x="70" y="328" font-size="9" fill="#7c3aed">章节重新生成 · 排除当前章伏笔 · 复用原 direction</text>
+
+  <rect x="50" y="344" width="310" height="52" rx="6" fill="#f5f3ff" stroke="#ddd6fe"/>
+  <text x="70" y="360" font-size="11" font-weight="700" fill="#6d28d9">buildRefineContextPrompt</text>
+  <text x="70" y="376" font-size="9" fill="#7c3aed">AI 优化（精准手术模式 · 温度 0.4）</text>
+  <text x="70" y="392" font-size="9" fill="#9ca3af">6条⚠️绝对化规则封锁创作冲动 · 只改指定部分</text>
+
+  <!-- ===== RIGHT: liteCompletion ===== -->
+  <rect x="560" y="156" width="340" height="310" rx="10" fill="white" stroke="#06b6d4" stroke-width="2" filter="url(#s5)"/>
+  <rect x="560" y="156" width="340" height="28" rx="10" fill="#0891b2"/>
+  <rect x="560" y="174" width="340" height="10" fill="#0891b2"/>
+  <text x="730" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="white">liteCompletion · 轻量快速模式</text>
+
+  <rect x="580" y="202" width="300" height="28" rx="6" fill="#ecfeff"/>
+  <text x="600" y="215" font-size="10" font-weight="600" fill="#0e7490">温度 0.3 · 推理模式关闭 · 成本约 30%</text>
+  <text x="600" y="226" font-size="9" fill="#6b7280">用于后台自动任务 · maxTokens 按需配置</text>
+
+  <rect x="580" y="240" width="300" height="28" rx="6" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="600" y="255" font-size="10" font-weight="700" fill="#0f766e">buildSummaryPrompt · 摘要 (4096)</text>
+  <text x="600" y="265" font-size="8" fill="#6b7280">9段结构化 · 场景/时间线/人物/剧情/状态/关系/新信息/伏笔/结尾</text>
+
+  <rect x="580" y="274" width="300" height="20" rx="4" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="600" y="288" font-size="10" font-weight="700" fill="#0f766e">buildForeshadowingExtractionPrompt · 伏笔 (2048)</text>
+
+  <rect x="580" y="300" width="300" height="20" rx="4" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="600" y="314" font-size="10" font-weight="700" fill="#0f766e">buildResolveCheckPrompt · 填坑检测 (2048)</text>
+
+  <rect x="580" y="326" width="300" height="20" rx="4" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="600" y="340" font-size="10" font-weight="700" fill="#0f766e">buildCharacterExtractionPrompt · 人物识别 (2048)</text>
+
+  <rect x="580" y="352" width="300" height="20" rx="4" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="600" y="366" font-size="10" font-weight="700" fill="#0f766e">buildConsistencyCheckPrompt · 一致性检查</text>
+
+  <rect x="580" y="378" width="300" height="20" rx="4" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="600" y="392" font-size="10" font-weight="700" fill="#0f766e">buildKeyEventsPrompt · 关键事件（每5章）</text>
+
+  <rect x="580" y="404" width="300" height="20" rx="4" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="600" y="418" font-size="10" font-weight="700" fill="#0f766e">buildCharacterOptimizePrompt · 人物优化 (4000)</text>
+
+  <rect x="580" y="430" width="300" height="20" rx="4" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="600" y="444" font-size="10" font-weight="700" fill="#0f766e">buildRelationExtractPrompt · 关系提取</text>
+
+  <rect x="580" y="456" width="300" height="20" rx="4" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="600" y="470" font-size="10" font-weight="700" fill="#0f766e">buildCharacterChangePrompt · 人物变化(8维)</text>
+
+  <rect x="580" y="482" width="300" height="20" rx="4" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="600" y="496" font-size="10" font-weight="700" fill="#0f766e">buildDeAIFicationPrompt · 去AI味</text>
+
+  <!-- ===== RIGHT: chatCompletionStream ===== -->
+  <rect x="560" y="478" width="340" height="42" rx="8" fill="white" stroke="#10b981" stroke-width="1.5" filter="url(#s5)"/>
+  <rect x="560" y="478" width="340" height="22" rx="8" fill="#10b981"/>
+  <rect x="560" y="492" width="340" height="8" fill="#10b981"/>
+  <text x="730" y="492" text-anchor="middle" font-size="11" font-weight="700" fill="white">chatCompletionStream · SSE 流式输出</text>
+  <text x="730" y="512" text-anchor="middle" font-size="9" fill="#374151">章节生成实时预览 · 前端 AbortController 可取消</text>
+
+  <!-- ===== BOTTOM: Tools ===== -->
+  <rect x="30" y="450" width="350" height="62" rx="10" fill="white" stroke="#d1d5db" stroke-width="1.5" filter="url(#s5)"/>
+  <rect x="30" y="450" width="350" height="24" rx="10" fill="#6b7280"/>
+  <rect x="30" y="464" width="350" height="10" fill="#6b7280"/>
+  <text x="205" y="464" text-anchor="middle" font-size="11" font-weight="700" fill="white">工具函数</text>
+
+  <rect x="50" y="484" width="100" height="18" rx="4" fill="#f3f4f6"/>
+  <text x="100" y="496" text-anchor="middle" font-size="9" fill="#374151">getGenreConfig</text>
+  <rect x="155" y="484" width="100" height="18" rx="4" fill="#f3f4f6"/>
+  <text x="205" y="496" text-anchor="middle" font-size="9" fill="#374151">getAllGenres</text>
+  <rect x="260" y="484" width="100" height="18" rx="4" fill="#f3f4f6"/>
+  <text x="310" y="496" text-anchor="middle" font-size="9" fill="#374151">estimateTokens</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="30" y="532" width="860" height="36" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="460" y="550" text-anchor="middle" font-size="11" fill="#4338ca">
+    3 种调用模式 × 2 个 AI 提供商 × 16 个提示词函数 = 覆盖 10 种 AI 任务
+  </text>
+  <text x="460" y="564" text-anchor="middle" font-size="9" fill="#6b7280">
+    所有调用共享：自动重试(terminated) · 4分钟超时 · finish_reason截断检测 · 段落缩进后处理 · 温度自适应
+  </text>
+</svg>

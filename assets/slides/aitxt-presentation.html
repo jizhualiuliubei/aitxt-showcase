@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>笔尖灵韵 — 项目展示</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f0d1a;
+    --card: #1a1740;
+    --primary: #6366f1;
+    --primary-light: #818cf8;
+    --secondary: #a78bfa;
+    --accent: #c084fc;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --cyan: #22d3ee;
+    --red: #f87171;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+  .slide {
+    width: 100vw;
+    height: 100vh;
+    display: none;
+    padding: 60px 80px;
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    background: radial-gradient(ellipse at top left, #1e1b4b 0%, #0f0d1a 70%);
+  }
+  .slide.active { display: flex; }
+  .slide-num {
+    position: absolute;
+    bottom: 30px;
+    right: 50px;
+    font-size: 12px;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+  h1 { font-size: 52px; font-weight: 800; background: linear-gradient(135deg, var(--primary-light), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 16px; }
+  h2 { font-size: 36px; font-weight: 700; color: var(--primary-light); margin-bottom: 30px; }
+  h3 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  p { font-size: 16px; line-height: 1.7; color: var(--muted); }
+  .subtitle { font-size: 22px; color: var(--muted); margin-bottom: 30px; }
+  .tag {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 4px 8px 0;
+  }
+  .tag-indigo { background: rgba(99,102,241,0.2); color: var(--primary-light); }
+  .tag-violet { background: rgba(167,139,250,0.2); color: var(--secondary); }
+  .tag-cyan { background: rgba(34,211,238,0.15); color: var(--cyan); }
+  .cards { display: grid; gap: 16px; width: 100%; }
+  .cards-2 { grid-template-columns: 1fr 1fr; }
+  .cards-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .card h3 { color: var(--primary-light); }
+  .card p { font-size: 14px; }
+  .card-icon { font-size: 28px; margin-bottom: 10px; }
+  .stat-row { display: flex; gap: 30px; justify-content: center; margin: 30px 0; }
+  .stat { text-align: center; }
+  .stat-val { font-size: 42px; font-weight: 800; background: linear-gradient(135deg, var(--primary-light), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .pipeline-row { display: flex; gap: 12px; align-items: stretch; }
+  .pipe-phase { flex: 1; background: var(--card); border-radius: 12px; padding: 16px; border: 1px solid rgba(99,102,241,0.15); }
+  .pipe-phase.parallel { border-top: 3px solid var(--primary); }
+  .pipe-phase.seq { border-top: 3px solid var(--cyan); }
+  .pipe-phase .title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .pipe-phase .item { font-size: 12px; color: var(--muted); padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .layer { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+  .layer-bar { flex: 1; height: 36px; border-radius: 8px; display: flex; align-items: center; padding: 0 16px; font-size: 12px; font-weight: 600; }
+  .layer-val { font-size: 11px; color: var(--muted); width: 100px; text-align: right; }
+  .decision { background: var(--card); border-left: 3px solid var(--primary); padding: 12px 16px; margin-bottom: 10px; border-radius: 0 8px 8px 0; }
+  .decision h4 { font-size: 14px; color: var(--primary-light); margin-bottom: 4px; }
+  .decision p { font-size: 12px; }
+  .btn-nav {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+  }
+  .btn-nav button {
+    background: var(--card);
+    border: 1px solid rgba(99,102,241,0.3);
+    color: var(--text);
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .btn-nav button:hover { background: var(--primary); border-color: var(--primary); }
+  .flow-row { display: flex; gap: 16px; align-items: center; margin: 10px 0; }
+  .flow-box { background: var(--card); border-radius: 10px; padding: 14px 20px; border: 1px solid rgba(99,102,241,0.2); text-align: center; flex: 1; }
+  .flow-arrow { color: var(--primary-light); font-size: 20px; }
+  .timeline { position: relative; padding-left: 30px; }
+  .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: rgba(99,102,241,0.3); }
+  .tl-item { position: relative; margin-bottom: 16px; }
+  .tl-item::before { content: ''; position: absolute; left: -26px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+  .tl-date { font-size: 12px; color: var(--primary-light); font-weight: 600; }
+  .tl-text { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Slide 1: Cover -->
+  <div class="slide active">
+    <div style="text-align:center; max-width:800px; margin:0 auto;">
+      <div style="font-size:64px; margin-bottom:20px;">✍️</div>
+      <h1 style="font-size:64px;">笔尖灵韵</h1>
+      <p class="subtitle" style="font-size:26px;">AI 辅助网文写作工作台</p>
+      <p style="font-size:18px; color:var(--muted); max-width:600px; margin:0 auto 30px;">
+        解决卡文、角色写崩、伏笔遗忘 — 让 AI 成为网文作者的创作伙伴，而非替代者
+      </p>
+      <div>
+        <span class="tag tag-indigo">React 18</span>
+        <span class="tag tag-indigo">TypeScript</span>
+        <span class="tag tag-indigo">Express</span>
+        <span class="tag tag-violet">MySQL</span>
+        <span class="tag tag-violet">DeepSeek V4</span>
+        <span class="tag tag-cyan">framer-motion</span>
+      </div>
+      <div class="stat-row" style="margin-top:40px;">
+        <div class="stat"><div class="stat-val">25+</div><div class="stat-label">前端页面</div></div>
+        <div class="stat"><div class="stat-val">60+</div><div class="stat-label">API 端点</div></div>
+        <div class="stat"><div class="stat-val">16</div><div class="stat-label">AI 提示词</div></div>
+        <div class="stat"><div class="stat-val">~19K</div><div class="stat-label">代码行数</div></div>
+      </div>
+    </div>
+    <div class="slide-num">1 / 13</div>
+  </div>
+
+  <!-- Slide 2: Pain Points -->
+  <div class="slide">
+    <h2>网文作者的三大痛点</h2>
+    <div class="cards cards-3">
+      <div class="card"><div class="card-icon">🧊</div><h3>卡文</h3><p>写到一半思路枯竭，不知道下一章该写什么。已有剧情线索多到理不清，越写越没方向。</p></div>
+      <div class="card"><div class="card-icon">🎭</div><h3>角色写崩</h3><p>长篇连载中角色言行前后矛盾。前面勇敢，后面懦弱；前面冷漠，后面突然热情——读者一眼看穿。</p></div>
+      <div class="card"><div class="card-icon">🧩</div><h3>伏笔遗忘</h3><p>第10章埋的伏笔到第200章还没填。读者留言追问，自己不记得。长篇越写越失控。</p></div>
+    </div>
+    <div style="text-align:center; margin-top:40px;">
+      <p style="font-size:20px; color:var(--primary-light);">→ AI 不是代写，而是帮作者记住一切，在需要时提供精准辅助</p>
+    </div>
+    <div class="slide-num">2 / 13</div>
+  </div>
+
+  <!-- Slide 3: 6 Core Features -->
+  <div class="slide">
+    <h2>六大核心功能</h2>
+    <div class="cards cards-3">
+      <div class="card"><div class="card-icon">🤖</div><h3>AI 章节生成</h3><p>五层记忆架构，15000-20000 tokens 结构化上下文，流式实时预览</p></div>
+      <div class="card"><div class="card-icon">⚡</div><h3>智能保存流水线</h3><p>7 并行 + 3 顺序 AI 任务，自动构建完整故事记忆体系</p></div>
+      <div class="card"><div class="card-icon">👥</div><h3>人物管理系统</h3><p>关系图谱可视化、别名智能识别、8 维度变化检测</p></div>
+      <div class="card"><div class="card-icon">🔮</div><h3>伏笔追踪系统</h3><p>AI 自动提取 + 填坑检测 + 手动管理，长篇连载不失控</p></div>
+      <div class="card"><div class="card-icon">✍️</div><h3>去AI味引擎</h3><p>LCS 行级 diff 算法，逐块对比原文与修改版，可独立接受/拒绝</p></div>
+      <div class="card"><div class="card-icon">📊</div><h3>管理后台</h3><p>纯 SVG 交互图表，数据可视化仪表盘，全量内容管理</p></div>
+    </div>
+    <div class="slide-num">3 / 13</div>
+  </div>
+
+  <!-- Slide 4: AI Chapter Generation -->
+  <div class="slide">
+    <h2>AI 章节生成 — 五层记忆架构</h2>
+    <p class="subtitle">每次生成携带 15,000-20,000 tokens 结构化上下文</p>
+    <div class="layer"><span style="width:180px; font-size:13px; font-weight:600; color:var(--primary-light);">系统提示词</span><div class="layer-bar" style="background:linear-gradient(90deg,#4f46e5,#6366f1); width:15%;">角色定义+16条准则</div><span class="layer-val">~2,000 tokens</span></div>
+    <div class="layer"><span style="width:180px; font-size:13px; font-weight:600; color:var(--primary-light);">作品信息+人物档案</span><div class="layer-bar" style="background:linear-gradient(90deg,#6366f1,#818cf8); width:22%;">总纲/世界观/人物/关系</div><span class="layer-val">~4,500 tokens</span></div>
+    <div class="layer"><span style="width:180px; font-size:13px; font-weight:600; color:var(--primary-light);">故事圣经（持久记忆）</span><div class="layer-bar" style="background:linear-gradient(90deg,#7c3aed,#8b5cf6); width:8%;">4类别事实记录</div><span class="layer-val">~500 tokens</span></div>
+    <div class="layer"><span style="width:180px; font-size:13px; font-weight:600; color:var(--primary-light);">前情提要（三层摘要）</span><div class="layer-bar" style="background:linear-gradient(90deg,#a855f7,#c084fc); width:50%;">即时20章 → 近期21-100章 → 中期101+章压缩</div><span class="layer-val">~7,000 tokens</span></div>
+    <div class="layer"><span style="width:180px; font-size:13px; font-weight:600; color:var(--primary-light);">事件清单+伏笔追踪</span><div class="layer-bar" style="background:linear-gradient(90deg,#f97316,#fb923c); width:25%;">最近10章防重复 + 200条伏笔</div><span class="layer-val">~3,500 tokens</span></div>
+    <div class="layer"><span style="width:180px; font-size:13px; font-weight:600; color:var(--primary-light);">本章创作方向</span><div class="layer-bar" style="background:linear-gradient(90deg,#4f46e5,#6366f1); width:5%;">任务要求</div><span class="layer-val">~500 tokens</span></div>
+    <p style="margin-top:20px; text-align:center; font-size:14px; color:var(--primary-light);">💡 不是全文堆砌，而是结构化记忆——只给 AI 最相关的信息</p>
+    <div class="slide-num">4 / 13</div>
+  </div>
+
+  <!-- Slide 5: Save Pipeline -->
+  <div class="slide">
+    <h2>保存流水线 — 7 并行 + 3 顺序</h2>
+    <p class="subtitle">每次保存章节时自动构建故事记忆体系</p>
+    <div class="pipeline-row">
+      <div class="pipe-phase parallel">
+        <div class="title">⚡ 阶段一：并行</div>
+        <div class="item">0. 摘要生成 (4096)</div>
+        <div class="item">1. 伏笔提取 (2048)</div>
+        <div class="item">2. 人物识别 (2048)</div>
+        <div class="item">3. 压缩摘要 (400)</div>
+        <div class="item">4. 故事圣经 (3000)</div>
+        <div class="item">5. 事件清单 (4000)</div>
+        <div class="item">6. 人物变化检测 (3000)</div>
+      </div>
+      <div style="display:flex;align-items:center;font-size:28px;color:var(--primary-light);">→</div>
+      <div class="pipe-phase seq">
+        <div class="title">🔗 阶段二：顺序</div>
+        <div class="item">7. 伏笔填坑检测</div>
+        <div class="item">→ 8. 关键事件生成</div>
+        <div class="item">→ 9. 下一章建议</div>
+        <div style="margin-top:12px;font-size:11px;color:var(--muted);">每5章触发关键事件<br>三层 JSON 容错解析<br>重试机制保证数据完整</div>
+      </div>
+    </div>
+    <p style="margin-top:20px; font-size:13px; color:var(--muted);">使用 Promise.allSettled 防单点故障 — 每个任务的失败不影响其他任务</p>
+    <div class="slide-num">5 / 13</div>
+  </div>
+
+  <!-- Slide 6: Character System -->
+  <div class="slide">
+    <h2>人物管理系统</h2>
+    <div class="cards cards-2">
+      <div class="card"><div class="card-icon">🕸️</div><h3>关系图谱</h3><p>framer-motion + SVG 渐变色连线，Canvas 2D 力导向布局。支持拖拽节点、滚轮缩放 20%-300%、BFS 最短路径搜索、关系类型筛选。</p></div>
+      <div class="card"><div class="card-icon">🏷️</div><h3>别名智能识别</h3><p>8 种标注格式（别名/绰号/又称/外号/亦称/俗称/也称/又名）。AI 生成和保存时自动识别别名→角色名映射，避免重复创建。</p></div>
+      <div class="card"><div class="card-icon">📈</div><h3>8 维度变化检测</h3><p>性格/动机/身份/能力/关系/剧情弧/状态/外貌。每次保存自动检测，变化写入故事圣经，前端勾选确认后才更新角色档案。</p></div>
+      <div class="card"><div class="card-icon">✨</div><h3>AI 人物优化</h3><p>基于角色当前档案 + 故事记录 + 用户要求，生成优化建议。逐字段可编辑确认后才保存。</p></div>
+    </div>
+    <div class="slide-num">6 / 13</div>
+  </div>
+
+  <!-- Slide 7: Foreshadowing System -->
+  <div class="slide">
+    <h2>伏笔追踪系统</h2>
+    <div class="cards cards-3">
+      <div class="card"><div class="card-icon">🔍</div><h3>自动提取</h3><p>每次保存时 AI 自动从章节中提取新伏笔。最多 3 条高质量伏笔，自动与已有伏笔去重。</p></div>
+      <div class="card"><div class="card-icon">🎯</div><h3>填坑检测</h3><p>保存时 AI 自动检查本章是否解决了旧伏笔。三层 JSON 解析容错，误判可手动撤销。</p></div>
+      <div class="card"><div class="card-icon">📋</div><h3>手动管理</h3><p>仪表盘支持搜索、筛选（全部/未填/已填）、手动标记已填/取消、删除伏笔。伏笔内容可在写作时一键插入方向框。</p></div>
+    </div>
+    <div class="flow-row" style="margin-top:30px;">
+      <div class="flow-box"><strong>章节保存</strong><br><span style="font-size:12px;color:var(--muted);">触发 AI 提取</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box"><strong>自动去重入库</strong><br><span style="font-size:12px;color:var(--muted);">foreshadowings 表</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box"><strong>填坑自动检测</strong><br><span style="font-size:12px;color:var(--muted);">三层容错</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box"><strong>写作时提醒</strong><br><span style="font-size:12px;color:var(--muted);">未填伏笔一览</span></div>
+    </div>
+    <div class="slide-num">7 / 13</div>
+  </div>
+
+  <!-- Slide 8: De-AI Engine -->
+  <div class="slide">
+    <h2>去AI味引擎 — 双管齐下</h2>
+    <div class="cards cards-2">
+      <div class="card">
+        <h3>🛡️ 源头防御</h3>
+        <p style="margin-top:8px;">系统提示词内置 <strong style="color:var(--primary-light)">14 条真人写手感规则</strong></p>
+        <p style="font-size:13px; margin-top:8px;">句子别太工整 · 描写别太满 · 对话别像背台词 · 别堆排比 · 过渡别太丝滑 · 用词别太规范 · 情绪别全靠形容词 · 人物会有小毛病 · 节奏有松有紧 · 别一直解释设定 · 别怕普通句子 · 场景留生活声</p>
+      </div>
+      <div class="card">
+        <h3>🔧 后处理兜底</h3>
+        <p style="margin-top:8px;"><strong style="color:var(--primary-light)">LCS 行级 diff 引擎</strong> — 逐块对比</p>
+        <p style="font-size:13px; margin-top:8px;">1. AI 分析章节 → 找出 AI 味表达 → 逐处修改<br>2. 原文 vs 修改版 → LCS 算法逐行匹配 → 归组差异块<br>3. 每个差异块独立：黄色高亮修改行 · 绿色接受 · 红色拒绝<br>4. 支持全部接受/全部拒绝/逐块确认</p>
+      </div>
+    </div>
+    <div class="slide-num">8 / 13</div>
+  </div>
+
+  <!-- Slide 9: Admin Dashboard -->
+  <div class="slide">
+    <h2>管理后台 — 数据可视化仪表盘</h2>
+    <div class="cards cards-2">
+      <div class="card"><h3>📊 4 个纯 SVG 交互图表</h3><p>DonutChart（环形饼图 + 悬停放大 + 图例联动）· LineChart（折线图 + 悬浮十字线 + 渐变填充）· BarChart（横向柱状图）· VerticalBarChart（竖形柱状图）</p><p style="font-size:12px;color:var(--muted);margin-top:8px;">零外部图表库依赖，全手写 SVG 渲染</p></div>
+      <div class="card"><h3>🎛️ 全量管理功能</h3><p>用户管理（搜索/排序/编辑/角色切换）· 书籍管理（筛选/详情/编辑/每日更新统计）· 章节管理 · 人物管理 · 伏笔管理 · 广场管理（上架/下架/统计）</p></div>
+    </div>
+    <div class="slide-num">9 / 13</div>
+  </div>
+
+  <!-- Slide 10: Architecture -->
+  <div class="slide">
+    <h2>技术架构 + 7 条核心技术决策</h2>
+    <div class="flow-row" style="margin-bottom:20px;">
+      <div class="flow-box"><strong>React 18 SPA</strong><br><span style="font-size:11px;color:var(--muted);">Vite · Tailwind · framer-motion</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box"><strong>Express API</strong><br><span style="font-size:11px;color:var(--muted);">10 路由 · JWT · Knex.js</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box"><strong>MySQL 8.0</strong><br><span style="font-size:11px;color:var(--muted);">10 表 · utf8mb4</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box"><strong>DeepSeek / MiMo</strong><br><span style="font-size:11px;color:var(--muted);">双提供商热切换</span></div>
+    </div>
+    <div class="cards cards-2">
+      <div><div class="decision"><h4>1. 不使用 LangChain</h4><p>直接 HTTP API 调用，promptBuilder.ts 拼装提示词</p></div>
+      <div class="decision"><h4>2. 结构化记忆</h4><p>数据库存储摘要/伏笔/圣经，每次生成只带 10000-20000 tokens 精简上下文</p></div>
+      <div class="decision"><h4>3. TypeScript 全栈统一类型</h4><p>前后端共用 13 个核心接口定义</p></div></div>
+      <div><div class="decision"><h4>4. Knex.js 而非 Prisma ORM</h4><p>SQL 可控性更强，支持子查询/JOIN/高级特性</p></div>
+      <div class="decision"><h4>5. finish_reason 截断检测</h4><p>所有 AI 调用检查截断标记，防止静默写入不完整数据</p></div>
+      <div class="decision"><h4>6. 生成时即去AI味</h4><p>14 条真人写手感规则注入系统提示词，源头减少 AI 味</p></div>
+      <div class="decision"><h4>7. LCS 行级 diff 对比引擎</h4><p>去AI味逐块对比，独立接受/拒绝每处修改</p></div></div>
+    </div>
+    <div class="slide-num">10 / 13</div>
+  </div>
+
+  <!-- Slide 11: AI System Deep Dive -->
+  <div class="slide">
+    <h2>AI 系统深度 — 16 个提示词函数</h2>
+    <div class="cards cards-3">
+      <div class="card" style="border-top:3px solid var(--primary);"><h3>chatCompletion</h3><p style="font-size:13px;">标准非流式</p><p style="font-size:12px;color:var(--muted);">· buildChapterPrompts<br>· regenerate 端点<br>· buildRefineContextPrompt</p><p style="font-size:11px;color:var(--amber);margin-top:6px;">温度 0.6-0.85 · 推理开启</p></div>
+      <div class="card" style="border-top:3px solid var(--cyan);"><h3>liteCompletion</h3><p style="font-size:13px;">轻量快速（10个函数）</p><p style="font-size:11px;color:var(--muted);">· buildSummaryPrompt · buildForeshadowingExtractionPrompt · buildResolveCheckPrompt · buildCharacterExtractionPrompt · buildConsistencyCheckPrompt · buildKeyEventsPrompt · buildCharacterOptimizePrompt · buildRelationExtractPrompt · buildCharacterChangePrompt · buildDeAIFicationPrompt</p><p style="font-size:11px;color:var(--green);margin-top:6px;">温度 0.3 · 推理关闭 · 成本 ~30%</p></div>
+      <div class="card" style="border-top:3px solid var(--green);"><h3>chatCompletionStream</h3><p style="font-size:13px;">SSE 流式输出</p><p style="font-size:12px;color:var(--muted);">· 章节生成实时预览<br>· 前端 AbortController 可取消</p></div>
+    </div>
+    <div style="margin-top:20px;" class="card">
+      <h3>多提供商热切换</h3>
+      <p style="font-size:13px;">AI_PROVIDER 环境变量 → deepseek（DeepSeek V4 Flash · 1M 上下文 · thinking 推理）· mimo（MiMo V2.5 · 默认推理 · reasoning_content）</p>
+    </div>
+    <div class="slide-num">11 / 13</div>
+  </div>
+
+  <!-- Slide 12: By The Numbers -->
+  <div class="slide">
+    <h2>项目数据一览</h2>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val">25+</div><div class="stat-label">前端页面</div></div>
+      <div class="stat"><div class="stat-val">60+</div><div class="stat-label">API 端点</div></div>
+      <div class="stat"><div class="stat-val">10</div><div class="stat-label">数据库表</div></div>
+      <div class="stat"><div class="stat-val">16</div><div class="stat-label">AI 提示词函数</div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val">39</div><div class="stat-label">网文类型</div></div>
+      <div class="stat"><div class="stat-val">14</div><div class="stat-label">故事基调</div></div>
+      <div class="stat"><div class="stat-val">10</div><div class="stat-label">语言质感</div></div>
+      <div class="stat"><div class="stat-val">~19K</div><div class="stat-label">代码行数</div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val">8 周</div><div class="stat-label">开发周期</div></div>
+      <div class="stat"><div class="stat-val">89</div><div class="stat-label">次提交</div></div>
+      <div class="stat"><div class="stat-val">10 种</div><div class="stat-label">AI 任务</div></div>
+      <div class="stat"><div class="stat-val">3 种</div><div class="stat-label">调用模式</div></div>
+    </div>
+    <div class="slide-num">12 / 13</div>
+  </div>
+
+  <!-- Slide 13: Development Journey -->
+  <div class="slide">
+    <h2>开发历程</h2>
+    <div class="cards cards-2">
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-date">2026-05-09</div><div class="tl-text">项目骨架搭建 + 用户系统 + AI 章节生成</div></div>
+        <div class="tl-item"><div class="tl-date">2026-05-10~12</div><div class="tl-text">写作风格系统 + 管理后台 + 数据可视化</div></div>
+        <div class="tl-item"><div class="tl-date">2026-05-13~15</div><div class="tl-text">AI 优化 + 阅读广场 + 人物关系图谱</div></div>
+        <div class="tl-item"><div class="tl-date">2026-05-18~30</div><div class="tl-text">五层记忆架构 + MiMo 多提供商</div></div>
+        <div class="tl-item"><div class="tl-date">2026-06-09~18</div><div class="tl-text">去AI味系统 + 动画系统 + 别名联动</div></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px;"><h3>🔧 技术栈</h3><p style="font-size:13px;">React 18 + TypeScript + Vite + Tailwind CSS<br>Express + TypeScript + Knex.js + MySQL 8.0<br>DeepSeek V4 Flash + MiMo 双提供商<br>framer-motion · react-markdown · Chart.js</p></div>
+        <div class="card"><h3>👤 开发方式</h3><p style="font-size:13px;">个人全栈项目 · 8 周独立开发<br>Claude Code AI 辅助编程<br>完整 DEVLOG 记录开发全过程</p></div>
+      </div>
+    </div>
+    <div class="slide-num">13 / 13</div>
+  </div>
+
+  <!-- Nav -->
+  <div class="btn-nav">
+    <button onclick="prevSlide()">← 上一页</button>
+    <button onclick="nextSlide()">下一页 →</button>
+  </div>
+</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  function showSlide(n) {
+    slides[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+  }
+  function nextSlide() { showSlide(current + 1); }
+  function prevSlide() { showSlide(current - 1); }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prevSlide(); }
+  });
+</script>
+</body>
+</html>
