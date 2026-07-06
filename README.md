@@ -37,7 +37,7 @@
 - 🧩 **伏笔遗忘**：自动提取 + 追踪 + 填坑检测，长篇连载不失线
 - 📚 **上下文断裂**：五层记忆架构，15000-20000 tokens 精细化上下文管理
 
-> 💡 **快速浏览**：在线查看 [交互式展示页](https://jizhualiuliubei.github.io/-aitxt-showcase/) 含所有截图和功能详解
+> 💡 **快速浏览**：在线查看 [交互式展示页](https://jizhualiuliubei.github.io/aitxt-showcase/) 含所有截图和功能详解
 
 ## 核心功能
 
@@ -199,7 +199,7 @@
 
 | 资源 | 说明 |
 |------|------|
-| [交互式展示页](https://jizhualiuliubei.github.io/-aitxt-showcase/) | 🌟 **推荐入口** — 在线浏览，含所有截图和功能详解 |
+| [交互式展示页](https://jizhualiuliubei.github.io/aitxt-showcase/) | 🌟 **推荐入口** — 在线浏览，含所有截图和功能详解 |
 | [🖥️ 技术演示幻灯片](assets/slides/aitxt-presentation.html) | 🔬 技术深度内容 — 数据库设计、AI 系统、API 体系、架构图（交互式翻页） |
 | [PPT 演示](assets/slides/aitxt-presentation.pptx) | 14 页原生可编辑 PowerPoint，适合分享和展示 |
 
